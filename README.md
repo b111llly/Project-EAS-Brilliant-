@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MultiRoute — Smart Multi-Destination Navigation (Jawa Timur)
 
-## Getting Started
+Aplikasi web navigasi multi-tujuan untuk mata kuliah **Struktur Data dan Analisa Algoritma (EC234303)** — Proyek II.
 
-First, run the development server:
+> **Identitas Mahasiswa:** *(Isi Nama & NRP Anda sebelum pengumpulan)*
 
+## Fitur Utama
+
+- **Peta OpenStreetMap Jawa Timur (Leaflet + OSRM):**
+  - Peta interaktif dengan pan, zoom, klik koordinat, quick-jump wilayah Jawa Timur (ITS Surabaya, Surabaya, Sidoarjo, Gresik, Mojokerto, Malang & Batu, Pasuruan, Kediri, Jember, Banyuwangi, hingga seluruh Jawa Timur), serta atribusi `© OpenStreetMap contributors`.
+  - Pemilihan **1 titik awal (S)** dan **2–10 titik tujuan** via klik peta, POI Jawa Timur, preset rute, atau input koordinat manual (aksesibel keyboard).
+- **Dua Mode Navigasi + Perbandingan:**
+  - **Sesuai Urutan Masukan (Biru):** Mengunjungi tujuan sesuai urutan input pengguna — kompleksitas `O(n)`.
+  - **Greedy Nearest Neighbor (Jingga):** Diimplementasikan mandiri (bukan OSRM Trip API), selalu memilih tujuan terdekat belum dikunjungi dengan tie-break indeks masukan terkecil — kompleksitas `O(n²)`.
+  - **Perbandingan & Jejak Langkah Greedy:** Menampilkan selisih jarak, persentase penghematan (atau penjelasan jika Greedy lebih panjang), serta tabel kandidat tiap langkah.
+- **Mode Demo Offline (`DEMO DATA`):**
+  - Graph sintetis lokal dengan matriks jarak dihitung menggunakan **Dijkstra lokal**, ditampilkan via SVG tanpa tile eksternal.
+- **Laboratorium Algoritma EAS (`/lab`):**
+  - Visualisasi langkah demi langkah **Dijkstra** (`O((V+E) log V)` dengan Min-Heap), **BFS** (`O(V+E)` + Queue + Traversal Tree Preorder/Postorder), dan **DFS** (`O(V+E)` + Stack + Traversal Tree) termasuk pengujian graph bersiklus dan node terisolasi.
+
+## Stack Teknologi
+
+- **Framework:** Next.js 16 (App Router) + React 19 + TypeScript Strict
+- **Styling:** Tailwind CSS 4 + Lucide React
+- **Peta & Routing:** Leaflet, React Leaflet, OpenStreetMap Tiles, OSRM Table & Route API
+- **Validasi & Pengujian:** Zod, Vitest, Playwright
+
+## Cara Menjalankan (Windows & macOS)
+
+### Prasyarat
+- Node.js LTS & npm
+
+### Instalasi & Menjalankan Lokal
 ```bash
+npm ci
+# Windows PowerShell:
+Copy-Item .env.example .env.local
+# macOS / Linux:
+cp .env.example .env.local
+
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+Buka [http://localhost:3000](http://localhost:3000) di browser.
+Pada Windows dengan setup Disk D (`D:\MULTIROUTE_DEV`), Anda juga dapat menjalankan `D:\MULTIROUTE_DEV\START_MULTIROUTE.bat`.
+
+### Pengujian & Build
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run test:e2e
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Keterbatasan & Catatan Akademik
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Rute Tercepat vs Terpendek:** Profil mobil OSRM mencari rute tercepat berdasarkan estimasi waktu tempuh jalan, sehingga tidak selalu identik dengan jarak geometris terpendek.
+2. **Heuristik Greedy:** Greedy Nearest Neighbor adalah heuristik lokal dan tidak menjamin solusi optimum global (bahkan dapat menghasilkan rute lebih panjang pada kasus tertentu atau jalan buntu pada graph berarah).
+3. **Atribusi:** Data peta © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Routing jalan menggunakan OSRM API.
