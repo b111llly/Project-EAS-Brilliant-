@@ -10,7 +10,7 @@ const DynamicMapView = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex min-h-[45vh] w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-600">
+      <div className="flex min-h-[45vh] w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
         Memuat peta OpenStreetMap Jawa Timur...
       </div>
     ),

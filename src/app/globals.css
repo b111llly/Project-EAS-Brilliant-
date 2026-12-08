@@ -1,8 +1,16 @@
 @import "tailwindcss";
 
+/* Aktifkan dark mode berbasis class .dark di elemen html */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+}
+
+.dark {
+  --background: #020617;
+  --foreground: #f1f5f9;
 }
 
 @theme inline {
@@ -26,4 +34,25 @@ body {
 .multiroute-marker-icon {
   background: transparent;
   border: none;
+}
+
+/* Penyesuaian warna tile & kontrol Leaflet saat dark mode aktif */
+.dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: #0f172a;
+  color: #f1f5f9;
+}
+
+.dark .leaflet-control-zoom a {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+.dark .leaflet-control-zoom a:hover {
+  background-color: #1e293b;
 }
