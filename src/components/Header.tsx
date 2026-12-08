@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Compass, FlaskConical, MapPin } from 'lucide-react';
 
+// Header navigasi utama di bagian atas (link ke Peta Rute dan Lab Algoritma)
 export function Header() {
   const pathname = usePathname();
 

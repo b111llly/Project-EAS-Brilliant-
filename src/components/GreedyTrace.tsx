@@ -8,6 +8,7 @@ type GreedyTraceProps = {
   stops: Stop[];
 };
 
+// Helper untuk bikin label titik (S untuk titik awal, angka untuk tujuan)
 function labelOf(stops: Stop[], index: number): string {
   const s = stops[index];
   if (!s) return `#${index}`;
@@ -15,6 +16,7 @@ function labelOf(stops: Stop[], index: number): string {
   return `[${prefix}] ${s.label}`;
 }
 
+// Komponen untuk menampilkan urutan langkah algoritma Greedy Nearest Neighbor
 export function GreedyTrace({ greedyResult, stops }: GreedyTraceProps) {
   if (!greedyResult || greedyResult.trace.length === 0) {
     return null;

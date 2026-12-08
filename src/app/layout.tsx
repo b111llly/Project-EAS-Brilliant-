@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     'Aplikasi navigasi multi-tujuan berbasis OpenStreetMap & OSRM dengan perbandingan mode Sesuai Urutan dan Greedy Nearest Neighbor serta Lab Algoritma EAS.',
 };
 
+// Layout utama aplikasi, setup font dan metadata halaman
 export default function RootLayout({
   children,
 }: Readonly<{

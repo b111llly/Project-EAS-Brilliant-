@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import 'leaflet/dist/leaflet.css';
 import type { MapViewProps } from './MapView';
 
+// Load MapView secara dinamis tanpa SSR karena Leaflet butuh objek window di browser
 const DynamicMapView = dynamic(
   () => import('./MapView').then((mod) => mod.MapView),
   {
