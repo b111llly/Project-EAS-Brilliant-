@@ -15,7 +15,7 @@ export default function HomePage() {
   const [selectedRegionId, setSelectedRegionId] = useState('its');
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <Header />
 
       <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 p-4 lg:flex-row">
@@ -71,7 +71,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => nav.setDataSource('demo')}
-                    className="inline-flex items-center gap-1 rounded-md border border-rose-400 bg-white px-2.5 py-1 font-semibold text-rose-800 hover:bg-rose-100"
+                    className="inline-flex items-center gap-1 rounded-md border border-rose-400 bg-white dark:bg-slate-900 px-2.5 py-1 font-semibold text-rose-800 hover:bg-rose-100"
                   >
                     <WifiOff className="h-3 w-3" /> Gunakan Mode Demo
                   </button>

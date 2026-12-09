@@ -154,7 +154,7 @@ function DemoSvgGraphView({
         <span className="inline-flex items-center rounded-full bg-amber-200 px-3 py-1 text-xs font-bold text-amber-950">
           DEMO DATA — Graph Offline (Tanpa Tile OSM / OSRM)
         </span>
-        <div className="flex items-center gap-4 text-xs font-medium text-slate-700">
+        <div className="flex items-center gap-4 text-xs font-medium text-slate-700 dark:text-slate-300">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-6 rounded bg-blue-600" />
             Sesuai Urutan (Biru)
@@ -270,7 +270,7 @@ function DemoSvgGraphView({
         })}
       </svg>
 
-      <p className="text-center text-xs text-slate-600">
+      <p className="text-center text-xs text-slate-600 dark:text-slate-400">
         Matriks jarak dihitung menggunakan <strong>Dijkstra lokal</strong> pada
         graph sintetis (S–A=4km, S–B=1km, B–A=3km, B–C=2km, C–A=1km). Data ini
         terpisah dari jaringan jalan nyata OSRM.
@@ -299,13 +299,13 @@ export function MapView({
   }
 
   return (
-    <div className="relative flex h-full min-h-[45vh] w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm">
+    <div className="relative flex h-full min-h-[45vh] w-full flex-col overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 shadow-sm">
       {/* Bar Wilayah Jawa Timur & Status Klik */}
-      <div className="z-10 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 text-xs">
+      <div className="z-10 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs">
         <div className="flex items-center gap-2">
           <label
             htmlFor="jatim-region-select"
-            className="font-semibold text-slate-700"
+            className="font-semibold text-slate-700 dark:text-slate-300"
           >
             Area Jawa Timur:
           </label>
@@ -313,7 +313,7 @@ export function MapView({
             id="jatim-region-select"
             value={selectedRegionId}
             onChange={(e) => onSelectRegion(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-none"
+            className="rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-medium text-slate-800 dark:text-slate-200 focus:border-blue-500 focus:outline-none"
           >
             {JATIM_REGION_VIEWS.map((r) => (
               <option key={r.id} value={r.id}>
@@ -323,8 +323,8 @@ export function MapView({
           </select>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-slate-700">
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium">
+        <div className="flex flex-wrap items-center gap-3 text-slate-700 dark:text-slate-300">
+          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 font-medium">
             Klik peta untuk tambah:{' '}
             <strong
               className={
@@ -413,11 +413,11 @@ export function MapView({
               >
                 <Popup>
                   <div className="text-xs">
-                    <p className="font-bold text-slate-900">
+                    <p className="font-bold text-slate-900 dark:text-slate-100">
                       {isStart ? 'Titik Awal (S)' : `Tujuan #${idx}`}:{' '}
                       {stop.label}
                     </p>
-                    <p className="mt-1 font-mono text-slate-600">
+                    <p className="mt-1 font-mono text-slate-600 dark:text-slate-400">
                       {stop.lat.toFixed(5)}, {stop.lng.toFixed(5)}
                     </p>
                   </div>
