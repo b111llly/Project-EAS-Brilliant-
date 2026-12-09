@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, RefreshCw, WifiOff } from 'lucide-react';
+import { AlertTriangle, ChevronDown, RefreshCw, WifiOff } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { MapClient } from '@/components/MapClient';
 import { StopList } from '@/components/StopList';
@@ -9,10 +9,12 @@ import { RouteControls } from '@/components/RouteControls';
 import { RouteSummary } from '@/components/RouteSummary';
 import { GreedyTrace } from '@/components/GreedyTrace';
 import { useNavigation } from '@/hooks/useNavigation';
+import { formatDuration, formatKm } from '@/lib/routing/validation';
 
 export default function HomePage() {
   const nav = useNavigation();
   const [selectedRegionId, setSelectedRegionId] = useState('its');
+  const [isMethodOpen, setIsMethodOpen] = useState(false);
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
@@ -118,6 +120,75 @@ export default function HomePage() {
           />
 
           <GreedyTrace greedyResult={nav.greedyResult} stops={nav.stops} />
+
+          {/* Dropdown Penjelasan Metode, Cara Kerja Algoritma & Hasil Perhitungan (tertutup saat load awal) */}
+          <section className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+            <button
+              type="button"
+              onClick={() => setIsMethodOpen((prev) => !prev)}
+              aria-expanded={isMethodOpen}
+              className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-bold text-slate-900 transition hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800/60"
+            >
+              <span>Penjelasan Metode, Cara Kerja Algoritma &amp; Hasil Perhitungan</span>
+              <ChevronDown
+                className={`h-4 w-4 text-slate-500 transition-transform ${
+                  isMethodOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {isMethodOpen && (
+              <div className="space-y-4 border-t border-slate-200 px-4 py-4 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:text-slate-300">
+                {nav.orderedResult || nav.greedyResult ? (
+                  <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-3 dark:border-blue-900/60 dark:bg-blue-950/30">
+                    <p className="font-bold text-slate-900 dark:text-slate-100">
+                      Ringkasan Hasil Perhitungan ({nav.dataSource === 'online' ? 'OSM + OSRM' : 'Offline Demo'})
+                    </p>
+                    <div className="mt-1 space-y-1">
+                      {nav.orderedResult && (
+                        <p>
+                          <strong>Sesuai Urutan:</strong>{' '}
+                          {formatKm(nav.orderedResult.totalDistanceM)} •{' '}
+                          {formatDuration(nav.orderedResult.totalDurationS)}
+                        </p>
+                      )}
+                      {nav.greedyResult && (
+                        <p>
+                          <strong>Greedy Nearest Neighbor:</strong>{' '}
+                          {formatKm(nav.greedyResult.totalDistanceM)} •{' '}
+                          {formatDuration(nav.greedyResult.totalDurationS)}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="italic text-slate-500 dark:text-slate-400">
+                    Belum ada rute yang dihitung. Pilih minimal 2 titik lalu jalankan perhitungan rute untuk melihat ringkasan hasil di sini.
+                  </p>
+                )}
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+                    <p className="font-bold text-slate-900 dark:text-slate-100">
+                      1. Mode Sesuai Urutan (Ordered Traversal)
+                    </p>
+                    <p className="mt-1">
+                      Mengunjungi titik tujuan persis sesuai urutan yang dimasukkan pengguna (S → 1 → 2 → ...). Total jarak dan waktu dihitung dengan menjumlahkan setiap ruas berurutan dari matriks OSRM.
+                    </p>
+                  </div>
+
+                  <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+                    <p className="font-bold text-slate-900 dark:text-slate-100">
+                      2. Mode Otomatis (Greedy Nearest Neighbor)
+                    </p>
+                    <p className="mt-1">
+                      Mengabaikan urutan input pengguna. Dari titik awal (S), algoritma selalu memilih titik tujuan terdekat berikutnya yang belum dikunjungi berdasarkan matriks jarak OSRM hingga semua titik selesai dikunjungi.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
         </div>
       </main>
     </div>
