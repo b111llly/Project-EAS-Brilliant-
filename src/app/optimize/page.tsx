@@ -91,8 +91,12 @@ export default function OptimizePage() {
         throw new Error(data?.error?.message || 'Gagal mengambil matriks jarak dari OSRM.');
       }
 
-      const distanceMatrix: number[][] = data.distances;
-      const durationMatrix: number[][] = data.durations;
+      const distanceMatrix: number[][] | undefined = data.distancesM ?? data.distances;
+      const durationMatrix: number[][] | undefined = data.durationsS ?? data.durations;
+
+      if (!Array.isArray(distanceMatrix) || !Array.isArray(durationMatrix)) {
+        throw new Error('Respons matriks dari server tidak valid.');
+      }
 
       const totalW = Math.max(weightDistance + weightDuration + weightCost, 1);
       const weights = {
