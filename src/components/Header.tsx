@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Compass, FlaskConical, MapPin, Moon, Sun } from 'lucide-react';
+import { Compass, FlaskConical, MapPin, Moon, SlidersHorizontal, Sun } from 'lucide-react';
 
 // Header navigasi utama di bagian atas (link ke Peta Rute, Lab Algoritma, dan toggle tema)
 export function Header() {
@@ -53,6 +53,17 @@ export function Header() {
           >
             <MapPin className="h-4 w-4" aria-hidden="true" />
             <span>Peta Navigasi</span>
+          </Link>
+          <Link
+            href="/optimize"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+              pathname === '/optimize'
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+            }`}
+          >
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            <span>Optimization Preferences</span>
           </Link>
           <Link
             href="/lab"

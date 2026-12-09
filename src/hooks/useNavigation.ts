@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
+import { useNavigationStore } from '@/store/navigationStore';
 import type {
   ApiErrorBody,
   DataSource,
@@ -55,8 +56,10 @@ async function runWithConcurrency<T, R>(
 }
 
 export function useNavigation() {
-  const [dataSource, setDataSourceState] = useState<DataSource>('online');
-  const [stops, setStops] = useState<Stop[]>([]);
+  const dataSource = useNavigationStore((s) => s.dataSource);
+  const setDataSourceState = useNavigationStore((s) => s.setDataSource);
+  const stops = useNavigationStore((s) => s.stops);
+  const setStops = useNavigationStore((s) => s.setStops);
   const [addMode, setAddMode] = useState<'start' | 'destination'>('start');
   const [orderedResult, setOrderedResult] = useState<RouteResult | null>(null);
   const [greedyResult, setGreedyResult] = useState<RouteResult | null>(null);
