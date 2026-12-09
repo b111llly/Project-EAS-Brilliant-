@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import {
+  ChevronDown,
   Clock,
   Fuel,
   Gauge,
@@ -61,6 +62,7 @@ export default function OptimizePage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<OptimizedRouteResult | null>(null);
   const [allComparison, setAllComparison] = useState<OptimizedRouteResult[]>([]);
+  const [isMethodOpen, setIsMethodOpen] = useState(false);
 
   function loadDemoStopsCopy() {
     const sample = BLUEPRINT_DEMO_STOPS.slice(0, 5).map((loc, idx) => ({
@@ -375,6 +377,84 @@ export default function OptimizePage() {
             </div>
           </section>
         )}
+
+        {/* Dropdown Penjelasan Metode, Cara Kerja Algoritma & Hasil Perhitungan (tertutup saat load awal) */}
+        <section className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <button
+            type="button"
+            onClick={() => setIsMethodOpen((prev) => !prev)}
+            aria-expanded={isMethodOpen}
+            className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-bold text-slate-900 transition hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800/60"
+          >
+            <span>Penjelasan Metode, Cara Kerja Algoritma &amp; Hasil Perhitungan</span>
+            <ChevronDown
+              className={`h-4 w-4 text-slate-500 transition-transform ${
+                isMethodOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          {isMethodOpen && (
+            <div className="space-y-4 border-t border-slate-200 px-4 py-4 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:text-slate-300">
+              {result ? (
+                <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-3 dark:border-blue-900/60 dark:bg-blue-950/30">
+                  <p className="font-bold text-slate-900 dark:text-slate-100">
+                    Hasil Perhitungan Aktif ({PREFERENCE_META[result.preference].label})
+                  </p>
+                  <p className="mt-1">
+                    Algoritma: <strong>{result.algorithmName}</strong> | Total Jarak:{' '}
+                    <strong>{formatKm(result.totalDistanceMeters)}</strong> | Estimasi Waktu:{' '}
+                    <strong>{formatDuration(result.totalDurationSeconds)}</strong> | Konsumsi BBM:{' '}
+                    <strong>{result.totalFuelLiters.toFixed(2)} L</strong> (
+                    <strong>{formatRupiah(result.totalFuelCostIdr)}</strong>)
+                  </p>
+                </div>
+              ) : (
+                <p className="italic text-slate-500 dark:text-slate-400">
+                  Belum ada perhitungan yang dijalankan. Klik &ldquo;Hitung Optimasi Rute&rdquo; di atas untuk melihat ringkasan hasil perhitungan.
+                </p>
+              )}
+
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+                  <p className="font-bold text-slate-900 dark:text-slate-100">
+                    1. Shortest Route — Greedy Nearest Neighbor (Distance Matrix)
+                  </p>
+                  <p className="mt-1">
+                    Mulai dari titik awal (S), algoritma memeriksa jarak jalan nyata (meter) dari matriks OSRM ke semua tujuan yang belum dikunjungi, lalu memilih titik dengan jarak paling kecil secara berulang hingga semua titik dikunjungi.
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+                  <p className="font-bold text-slate-900 dark:text-slate-100">
+                    2. Fastest Route — Greedy Nearest Neighbor (Duration Matrix)
+                  </p>
+                  <p className="mt-1">
+                    Cara kerjanya sama dengan Shortest Route, tetapi bobot yang dibandingkan adalah estimasi waktu tempuh (detik) dari OSRM sehingga memprioritaskan ruas jalan yang lebih cepat.
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+                  <p className="font-bold text-slate-900 dark:text-slate-100">
+                    3. Eco Route — Greedy Nearest Neighbor (Fuel Consumption Model)
+                  </p>
+                  <p className="mt-1">
+                    Menghitung estimasi konsumsi BBM (liter) tiap ruas dari jarak dan kecepatan rata-rata (efisiensi optimal di 45–70 km/jam; lebih boros saat macet &lt;25 km/jam atau kecepatan tinggi &gt;90 km/jam), lalu memilih ruas dengan konsumsi liter terkecil.
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+                  <p className="font-bold text-slate-900 dark:text-slate-100">
+                    4. Balanced Route — Weighted Multi-Criteria Greedy
+                  </p>
+                  <p className="mt-1">
+                    Menormalisasi jarak, waktu, dan biaya BBM ke skala [0..1] menggunakan Min-Max, lalu menghitung skor gabungan: (Bobot Jarak × Jarak) + (Bobot Waktu × Waktu) + (Bobot Biaya × Biaya) dan memilih skor terkecil.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
       </main>
     </div>
   );
