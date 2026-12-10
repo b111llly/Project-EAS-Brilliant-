@@ -1,28 +1,57 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, ChevronDown, RefreshCw, WifiOff } from 'lucide-react';
+import {
+  AlertTriangle,
+  ChevronDown,
+  PanelLeftClose,
+  PanelLeftOpen,
+  RefreshCw,
+  WifiOff,
+} from 'lucide-react';
 import { Header } from '@/components/Header';
 import { MapClient } from '@/components/MapClient';
 import { StopList } from '@/components/StopList';
+import { SavedRoutesPanel } from '@/components/SavedRoutesPanel';
 import { RouteControls } from '@/components/RouteControls';
 import { RouteSummary } from '@/components/RouteSummary';
 import { GreedyTrace } from '@/components/GreedyTrace';
 import { useNavigation } from '@/hooks/useNavigation';
+import { useNavigationStore } from '@/store/navigationStore';
 import { formatDuration, formatKm } from '@/lib/routing/validation';
 
 export default function HomePage() {
   const nav = useNavigation();
+  const setStops = useNavigationStore((s) => s.setStops);
   const [selectedRegionId, setSelectedRegionId] = useState('its');
   const [isMethodOpen, setIsMethodOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
       <Header />
 
-      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-4 p-4 lg:flex-row">
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-3 p-3 sm:p-4 lg:flex-row">
+        {/* Toggle Sidebar (Desktop) */}
+        <div className="hidden lg:flex lg:flex-col">
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen((prev) => !prev)}
+            aria-label={isSidebarOpen ? 'Tutup panel kontrol' : 'Buka panel kontrol'}
+            title={isSidebarOpen ? 'Tutup panel kontrol' : 'Buka panel kontrol'}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition-colors hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            {isSidebarOpen ? (
+              <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
         {/* Panel Kontrol Kiri (~340px pada desktop) */}
-        <aside className="flex w-full shrink-0 flex-col gap-4 lg:w-[340px]">
+        {isSidebarOpen && (
+          <aside className="flex w-full shrink-0 flex-col gap-3 lg:w-[340px] lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pr-1">
           <RouteControls
             dataSource={nav.dataSource}
             onSetDataSource={nav.setDataSource}
@@ -42,7 +71,10 @@ export default function HomePage() {
             onRemoveStop={nav.removeStop}
             onMoveStop={nav.moveStop}
           />
-        </aside>
+
+          <SavedRoutesPanel stops={nav.stops} onLoadStops={setStops} />
+          </aside>
+        )}
 
         {/* Peta Kanan + Panel Hasil */}
         <div className="flex min-w-0 flex-1 flex-col gap-4">

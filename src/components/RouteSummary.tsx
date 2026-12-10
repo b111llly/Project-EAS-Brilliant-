@@ -1,9 +1,11 @@
 'use client';
 
-import { Download, Info } from 'lucide-react';
+import { Download, Fuel, Info, MapPin } from 'lucide-react';
 import type { DataSource, RouteResult, Stop } from '@/lib/types';
 import { compareRoutes } from '@/lib/algorithms/ordered';
 import { formatDuration, formatKm } from '@/lib/routing/validation';
+import { buildGpxContent, estimateFuelCost } from '@/lib/routing/exportAndCost';
+import { useNavigationStore } from '@/store/navigationStore';
 
 type RouteSummaryProps = {
   dataSource: DataSource;
@@ -26,13 +28,18 @@ function ResultCard({
   borderClass,
   result,
   stops,
+  kmPerLiter,
+  pricePerLiter,
 }: {
   title: string;
   badgeClass: string;
   borderClass: string;
   result: RouteResult;
   stops: Stop[];
+  kmPerLiter: number;
+  pricePerLiter: number;
 }) {
+  const fuel = estimateFuelCost(result.totalDistanceM, kmPerLiter, pricePerLiter);
   return (
     <div className={`rounded-xl border-2 bg-white dark:bg-slate-900 p-4 shadow-sm ${borderClass}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -48,6 +55,10 @@ function ResultCard({
           <p className="text-xs text-slate-600 dark:text-slate-400">
             Estimasi {formatDuration(result.totalDurationS)} (
             {Math.round(result.totalDistanceM).toLocaleString('id-ID')} m)
+          </p>
+          <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+            <Fuel className="h-3 w-3" aria-hidden="true" />
+            {fuel.liters.toFixed(2)} L · Rp {fuel.costIdr.toLocaleString('id-ID')}
           </p>
         </div>
       </div>
@@ -103,9 +114,25 @@ export function RouteSummary({
   greedyResult,
   onExportJson,
 }: RouteSummaryProps) {
+  const fuelPricePerLiter = useNavigationStore((s) => s.fuelPricePerLiter);
+  const baseKmPerLiter = useNavigationStore((s) => s.baseKmPerLiter);
+
   if (!orderedResult && !greedyResult) {
     return null;
   }
+
+  const handleExportGpx = () => {
+    const target = greedyResult ?? orderedResult;
+    if (!target) return;
+    const gpx = buildGpxContent(stops, target, 'MultiRoute');
+    const blob = new Blob([gpx], { type: 'application/gpx+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `multiroute-${Date.now()}.gpx`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const comparison =
     orderedResult && greedyResult
@@ -129,14 +156,24 @@ export function RouteSummary({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onExportJson}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:bg-slate-950"
-        >
-          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          Ekspor JSON
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleExportGpx}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            Ekspor GPX
+          </button>
+          <button
+            type="button"
+            onClick={onExportJson}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            Ekspor JSON
+          </button>
+        </div>
       </div>
 
       {/* Banner Perbandingan */}
@@ -181,6 +218,8 @@ export function RouteSummary({
             borderClass="border-blue-300"
             result={orderedResult}
             stops={stops}
+            kmPerLiter={baseKmPerLiter}
+            pricePerLiter={fuelPricePerLiter}
           />
         )}
         {greedyResult && (
@@ -190,6 +229,8 @@ export function RouteSummary({
             borderClass="border-orange-300"
             result={greedyResult}
             stops={stops}
+            kmPerLiter={baseKmPerLiter}
+            pricePerLiter={fuelPricePerLiter}
           />
         )}
       </div>
