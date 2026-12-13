@@ -2,6 +2,10 @@
 
 Aplikasi web navigasi multi-tujuan untuk wilayah Jawa Timur yang dibangun menggunakan OpenStreetMap dan OSRM. Aplikasi ini membandingkan dua pendekatan penentuan rute—urutan manual (*Sesuai Urutan*) dan *Greedy Nearest Neighbor*—serta menyediakan halaman simulasi algoritma graph untuk keperluan pembelajaran.
 
+## Video Demo
+
+https://github.com/b111llly/Project-EAS-Brilliant-/raw/main/video%20demo.mp4
+
 ## Fitur Utama
 
 - **Perbandingan Rute Multi-Tujuan:** Menghitung dan membandingkan total jarak serta waktu tempuh antara urutan titik manual dan hasil optimasi *Greedy Nearest Neighbor*.
